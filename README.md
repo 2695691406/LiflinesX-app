@@ -21,6 +21,19 @@ LiflinesX is a hyper-private, invitation-only digital sanctuary for high-net-wor
 | 8 | [Technical Architecture](docs/08-technical-architecture.md) | Client/server architecture, encryption, sync, storage & infrastructure |
 | 9 | [Glossary](docs/09-glossary.md) | Unified terminology reference |
 
+## Interactive Prototype
+
+**[→ Open Prototype](prototype/index.html)** — A fully interactive HTML prototype covering all 14 screens of the LiflinesX experience:
+
+- **Onboarding Ceremony** — Seal → Biometric Unlock → Covenant → First Lifeline → Universe Born
+- **My Universe** — Animated star-field with celestial Space nodes, parallax, and spatial navigation
+- **Space Details** — Personal, Object, and Connected Space views with Chronicle Feeds
+- **Forge** — Create Moments, Whispers, Object Spaces, and Digital Artifacts
+- **Connections** — Digital Artifact forging and Artifact Landing (receiving) flows
+- **Settings & Identity** — Line Management, Vault, and Notification Center
+
+The prototype implements the full visual design system: ambient time-based colors, glassmorphism surfaces, physics-inspired animations, and touch-friendly interactions. Open `prototype/index.html` in any modern browser — no dependencies required.
+
 ## Planning
 
 See [todo.md](todo.md) for the documentation plan and execution log.

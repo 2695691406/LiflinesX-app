@@ -1,0 +1,2316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>LiflinesX — The Anti-Social Network</title>
+    <style>
+        /* ===== RESET & BASE ===== */
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Segoe UI', system-ui, sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        body {
+            background: #000;
+            color: #F5F5F5;
+            position: relative;
+        }
+
+        /* ===== PHONE FRAME (Desktop) ===== */
+        .phone-frame {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 375px;
+            height: 812px;
+            background: #1a1a1a;
+            border-radius: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5), 0 0 0 8px #2a2a2a, 0 0 0 12px #1a1a1a;
+            overflow: hidden;
+        }
+
+        @media (max-width: 420px), (max-height: 860px) {
+            .phone-frame {
+                width: 100%;
+                height: 100%;
+                border-radius: 0;
+                box-shadow: none;
+                top: 0;
+                left: 0;
+                transform: none;
+            }
+        }
+
+        /* ===== APP CONTAINER ===== */
+        #app {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            overflow: hidden;
+            background: var(--bg-primary);
+            transition: background 2s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        /* ===== TIME-BASED COLOR VARIABLES ===== */
+        :root {
+            --bg-primary: #0a0a0f;
+            --bg-secondary: #151520;
+            --accent-color: #9BB8D3;
+            --text-primary: #F5F5F5;
+            --text-secondary: #A0A0A0;
+            --text-muted: #505050;
+            --glass-bg: rgba(255, 255, 255, 0.08);
+            --glass-border: rgba(255, 255, 255, 0.12);
+        }
+
+        /* Dawn */
+        .time-dawn {
+            --bg-primary: linear-gradient(135deg, #3a2a1f 0%, #1a1614 100%);
+            --bg-secondary: #2a1f18;
+            --accent-color: #C9A96E;
+        }
+
+        /* Morning */
+        .time-morning {
+            --bg-primary: linear-gradient(135deg, #3a3833 0%, #2a2825 100%);
+            --bg-secondary: #35322d;
+            --accent-color: #E8E4DC;
+        }
+
+        /* Midday */
+        .time-midday {
+            --bg-primary: linear-gradient(135deg, #4a4a4d 0%, #35353a 100%);
+            --bg-secondary: #3f3f44;
+            --accent-color: #D8D8DC;
+        }
+
+        /* Afternoon */
+        .time-afternoon {
+            --bg-primary: linear-gradient(135deg, #3d352e 0%, #2a1f18 100%);
+            --bg-secondary: #332a23;
+            --accent-color: #D4916B;
+        }
+
+        /* Evening */
+        .time-evening {
+            --bg-primary: linear-gradient(135deg, #1a1830 0%, #0f0f20 100%);
+            --bg-secondary: #151525;
+            --accent-color: #B8A8D3;
+        }
+
+        /* Night */
+        .time-night {
+            --bg-primary: linear-gradient(135deg, #0a0a0f 0%, #05050a 100%);
+            --bg-secondary: #0d0d12;
+            --accent-color: #9BB8D3;
+        }
+
+        /* ===== TYPOGRAPHY ===== */
+        .display {
+            font-weight: 300;
+            font-size: 34px;
+            letter-spacing: 0.4px;
+            line-height: 1.8;
+        }
+
+        .display-ultra {
+            font-weight: 200;
+            font-size: 34px;
+            letter-spacing: 0.6px;
+            line-height: 1.8;
+        }
+
+        .title-1 {
+            font-weight: 300;
+            font-size: 28px;
+            letter-spacing: 0.2px;
+        }
+
+        .title-2 {
+            font-weight: 400;
+            font-size: 22px;
+        }
+
+        .body {
+            font-weight: 400;
+            font-size: 17px;
+            line-height: 1.5;
+        }
+
+        .caption {
+            font-weight: 400;
+            font-size: 13px;
+            letter-spacing: 0.1px;
+        }
+
+        /* ===== GLASSMORPHISM ===== */
+        .glass-thick {
+            backdrop-filter: blur(30px);
+            -webkit-backdrop-filter: blur(30px);
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .glass-thin {
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            background: rgba(255, 255, 255, 0.05);
+            border: 0.5px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+        }
+
+        .glass-frosted {
+            backdrop-filter: blur(40px);
+            -webkit-backdrop-filter: blur(40px);
+            background: rgba(255, 255, 255, 0.1);
+            border: 1.5px solid rgba(255, 255, 255, 0.15);
+            border-radius: 24px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        /* ===== SCREEN BASE ===== */
+        .screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: none;
+            opacity: 0;
+            transform: scale(0.9);
+            transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        .screen.active {
+            display: block;
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        /* ===== CANVAS STAR-FIELD ===== */
+        #starfield-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+        }
+
+        /* ===== ANIMATIONS ===== */
+        @keyframes breathe {
+            0%, 100% { transform: scale(0.98); }
+            50% { transform: scale(1.02); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { 
+                box-shadow: 0 0 20px currentColor;
+                transform: scale(1);
+            }
+            50% { 
+                box-shadow: 0 0 40px currentColor;
+                transform: scale(1.05);
+            }
+        }
+
+        @keyframes float-up {
+            from { 
+                opacity: 0; 
+                transform: translateY(20px); 
+            }
+            to { 
+                opacity: 0.6; 
+                transform: translateY(0); 
+            }
+        }
+
+        @keyframes ripple {
+            0% {
+                transform: scale(0.8);
+                opacity: 1;
+            }
+            100% {
+                transform: scale(2);
+                opacity: 0;
+            }
+        }
+
+        @keyframes rotate-3d {
+            from { transform: rotateX(0deg) rotateY(0deg); }
+            to { transform: rotateX(360deg) rotateY(360deg); }
+        }
+
+        @keyframes meteor {
+            0% {
+                transform: translate(-100px, -100px);
+                opacity: 0;
+            }
+            20% {
+                opacity: 1;
+            }
+            100% {
+                transform: translate(100px, 100px);
+                opacity: 0;
+            }
+        }
+
+        @keyframes wave-bar {
+            0%, 100% { height: 20%; }
+            50% { height: 80%; }
+        }
+
+        @keyframes concentric-pulse {
+            0% {
+                transform: scale(0.5);
+                opacity: 1;
+            }
+            100% {
+                transform: scale(1.5);
+                opacity: 0;
+            }
+        }
+
+        /* ===== ONBOARDING STYLES ===== */
+        #onboarding-seal .seal-container {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+        }
+
+        #onboarding-seal .seal {
+            width: 120px;
+            height: 120px;
+            margin: 0 auto;
+            background: linear-gradient(135deg, var(--accent-color), rgba(255,255,255,0.3));
+            clip-path: polygon(50% 0%, 90% 20%, 100% 60%, 75% 100%, 25% 100%, 0% 60%, 10% 20%);
+            animation: breathe 3s infinite;
+            cursor: pointer;
+            box-shadow: 0 0 60px var(--accent-color);
+            opacity: 0;
+            animation: breathe 3s infinite, float-up 1s forwards 2s;
+        }
+
+        #onboarding-seal .seal-text {
+            margin-top: 40px;
+            font-size: 24px;
+            font-weight: 200;
+            opacity: 0;
+            animation: float-up 1s forwards 2.5s;
+            color: var(--text-primary);
+        }
+
+        #onboarding-unlock .face-id {
+            position: absolute;
+            top: 40%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 200px;
+            height: 200px;
+            border: 2px solid var(--accent-color);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        #onboarding-covenant .covenant-card {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 320px;
+            max-height: 500px;
+            padding: 32px;
+            text-align: center;
+        }
+
+        #onboarding-covenant .covenant-line {
+            opacity: 0;
+            margin: 16px 0;
+            font-size: 18px;
+            font-weight: 300;
+            line-height: 1.6;
+        }
+
+        #onboarding-covenant .drawing-canvas-container {
+            margin-top: 32px;
+            opacity: 0;
+        }
+
+        #onboarding-covenant #drawing-canvas {
+            width: 100%;
+            height: 200px;
+            border: 1px dashed rgba(255,255,255,0.3);
+            border-radius: 12px;
+            cursor: crosshair;
+        }
+
+        #onboarding-covenant .seal-button {
+            margin-top: 20px;
+            padding: 12px 32px;
+            background: var(--accent-color);
+            color: #000;
+            border: none;
+            border-radius: 24px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        #onboarding-covenant .seal-button:hover {
+            transform: scale(1.05);
+        }
+
+        #onboarding-first .capture-container {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+        }
+
+        #onboarding-first .central-point {
+            width: 40px;
+            height: 40px;
+            margin: 0 auto 60px;
+            background: var(--accent-color);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        #onboarding-first .capture-text {
+            font-size: 18px;
+            font-weight: 300;
+            margin-bottom: 40px;
+            max-width: 280px;
+            line-height: 1.6;
+        }
+
+        #onboarding-first .capture-icons {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+        }
+
+        #onboarding-first .capture-icon {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        #onboarding-first .capture-icon:hover {
+            transform: scale(1.1);
+            background: rgba(255,255,255,0.15);
+        }
+
+        #onboarding-born .born-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 28px;
+            font-weight: 200;
+            text-align: center;
+            opacity: 0;
+            animation: float-up 1s forwards 1s;
+        }
+
+        /* ===== MY UNIVERSE STYLES ===== */
+        #my-universe {
+            position: relative;
+        }
+
+        #my-universe .universe-header {
+            position: absolute;
+            top: 20px;
+            left: 0;
+            right: 0;
+            display: flex;
+            justify-content: space-between;
+            padding: 0 24px;
+            z-index: 10;
+        }
+
+        #my-universe .seal-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--accent-color), rgba(255,255,255,0.3));
+            clip-path: polygon(50% 0%, 90% 20%, 100% 60%, 75% 100%, 25% 100%, 0% 60%, 10% 20%);
+            cursor: pointer;
+            opacity: 0.8;
+            transition: all 0.3s;
+        }
+
+        #my-universe .seal-icon:hover {
+            opacity: 1;
+            transform: scale(1.1);
+        }
+
+        #my-universe .notification-dot {
+            width: 12px;
+            height: 12px;
+            background: var(--accent-color);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+            cursor: pointer;
+        }
+
+        #my-universe .nodes-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 5;
+        }
+
+        .universe-node {
+            position: absolute;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .universe-node:hover {
+            transform: scale(1.1);
+        }
+
+        .node-personal {
+            width: 60px;
+            height: 60px;
+            background: radial-gradient(circle, #D4B87C, rgba(212, 184, 124, 0.3));
+            box-shadow: 0 0 40px #D4B87C;
+            animation: pulse 3s infinite;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .node-object {
+            width: 30px;
+            height: 30px;
+        }
+
+        .node-connected {
+            width: 40px;
+            height: 40px;
+        }
+
+        .universe-line {
+            position: absolute;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--accent-color), transparent);
+            opacity: 0.3;
+            transform-origin: left center;
+        }
+
+        /* ===== SPACE DETAIL STYLES ===== */
+        .space-detail {
+            background: var(--bg-primary);
+        }
+
+        .space-header {
+            padding: 60px 24px 20px;
+            text-align: center;
+            position: relative;
+        }
+
+        .back-button {
+            position: absolute;
+            top: 20px;
+            left: 24px;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 20px;
+            z-index: 10;
+            transition: all 0.3s;
+        }
+
+        .back-button:hover {
+            background: rgba(255,255,255,0.15);
+        }
+
+        .space-name {
+            font-size: 28px;
+            font-weight: 300;
+            margin-bottom: 8px;
+        }
+
+        .space-subtitle {
+            font-size: 15px;
+            color: var(--text-secondary);
+        }
+
+        .chronicles-container {
+            padding: 0 24px 80px;
+            overflow-y: auto;
+            height: calc(100% - 140px);
+        }
+
+        .chronicle-card {
+            padding: 20px;
+            margin-bottom: 16px;
+            position: relative;
+        }
+
+        .chronicle-image {
+            width: 100%;
+            height: 200px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, rgba(255,255,255,0.1), rgba(255,255,255,0.05));
+            margin-bottom: 12px;
+        }
+
+        .chronicle-waveform {
+            display: flex;
+            gap: 4px;
+            height: 60px;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .wave-bar {
+            flex: 1;
+            background: var(--accent-color);
+            border-radius: 2px;
+            animation: wave-bar 1s ease-in-out infinite;
+        }
+
+        .wave-bar:nth-child(1) { animation-delay: 0s; }
+        .wave-bar:nth-child(2) { animation-delay: 0.1s; }
+        .wave-bar:nth-child(3) { animation-delay: 0.2s; }
+        .wave-bar:nth-child(4) { animation-delay: 0.3s; }
+        .wave-bar:nth-child(5) { animation-delay: 0.4s; }
+        .wave-bar:nth-child(6) { animation-delay: 0.3s; }
+        .wave-bar:nth-child(7) { animation-delay: 0.2s; }
+        .wave-bar:nth-child(8) { animation-delay: 0.1s; }
+
+        .chronicle-text {
+            font-size: 16px;
+            line-height: 1.5;
+            margin-bottom: 8px;
+        }
+
+        .chronicle-timestamp {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .milestone-border {
+            border: 2px solid #D4B87C;
+        }
+
+        .visibility-icon {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            opacity: 0.5;
+        }
+
+        .swipe-hint {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 14px;
+            color: var(--text-secondary);
+            animation: float-up 2s infinite;
+        }
+
+        /* ===== OBJECT SPACE STYLES ===== */
+        .object-hero {
+            width: 100%;
+            height: 240px;
+            background: linear-gradient(135deg, #4a4a4d, #2a2a30);
+            margin-bottom: 20px;
+        }
+
+        .object-info {
+            padding: 0 24px 20px;
+        }
+
+        .object-name {
+            font-size: 24px;
+            font-weight: 300;
+            margin-bottom: 12px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            margin-right: 8px;
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .transfer-button {
+            position: absolute;
+            bottom: 40px;
+            left: 24px;
+            right: 24px;
+            padding: 16px;
+            text-align: center;
+            background: var(--accent-color);
+            color: #000;
+            border-radius: 16px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .transfer-button:hover {
+            transform: translateY(-2px);
+        }
+
+        /* ===== CONNECTED SPACE STYLES ===== */
+        .line-info-card {
+            margin: 0 24px 20px;
+            padding: 20px;
+        }
+
+        .line-status {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #4ade80;
+            margin-left: 8px;
+        }
+
+        /* ===== FORGE MENU (Long Press) ===== */
+        .forge-menu {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.8);
+            z-index: 90;
+            display: none;
+            opacity: 0;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .forge-menu.active {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        .forge-menu-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 24px;
+            border-radius: 16px;
+            backdrop-filter: blur(30px);
+            -webkit-backdrop-filter: blur(30px);
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.15);
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .forge-menu-item:hover {
+            background: rgba(255,255,255,0.15);
+            transform: scale(1.02);
+        }
+
+        .forge-menu-item .icon {
+            font-size: 20px;
+            width: 28px;
+            text-align: center;
+        }
+
+        .forge-menu-item .label {
+            font-size: 15px;
+            font-weight: 300;
+            letter-spacing: 0.2px;
+        }
+
+        .forge-menu-backdrop {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.4);
+            z-index: 89;
+            display: none;
+        }
+
+        .forge-menu-backdrop.active {
+            display: block;
+        }
+
+        /* ===== FORGE OVERLAY STYLES ===== */
+        .forge-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 100;
+            display: none;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .forge-overlay.active {
+            display: flex;
+            opacity: 1;
+        }
+
+        .forge-panel {
+            width: 100%;
+            height: 100%;
+            padding: 60px 24px 24px;
+            overflow-y: auto;
+        }
+
+        .forge-close {
+            position: absolute;
+            top: 20px;
+            right: 24px;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 24px;
+            z-index: 10;
+        }
+
+        .camera-placeholder {
+            width: 200px;
+            height: 200px;
+            margin: 40px auto;
+            border: 2px dashed rgba(255,255,255,0.3);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .camera-placeholder:hover {
+            border-color: var(--accent-color);
+        }
+
+        .forge-input {
+            width: 100%;
+            padding: 16px;
+            margin: 20px 0;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 12px;
+            color: var(--text-primary);
+            font-size: 16px;
+            font-family: inherit;
+        }
+
+        .forge-input:focus {
+            outline: none;
+            border-color: var(--accent-color);
+        }
+
+        .visibility-selector {
+            display: flex;
+            gap: 12px;
+            margin: 20px 0;
+        }
+
+        .visibility-option {
+            flex: 1;
+            padding: 12px;
+            text-align: center;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .visibility-option.selected {
+            background: var(--accent-color);
+            color: #000;
+            border-color: var(--accent-color);
+        }
+
+        .forge-button {
+            width: 100%;
+            padding: 16px;
+            margin-top: 20px;
+            background: var(--accent-color);
+            color: #000;
+            border: none;
+            border-radius: 16px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .forge-button:hover {
+            transform: translateY(-2px);
+        }
+
+        /* ===== WHISPER PANEL ===== */
+        .whisper-panel {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 60%;
+            z-index: 100;
+            transform: translateY(100%);
+            transition: transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        .whisper-panel.active {
+            transform: translateY(0);
+        }
+
+        .whisper-content {
+            width: 100%;
+            height: 100%;
+            padding: 40px 24px 24px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .whisper-visualization {
+            width: 200px;
+            height: 200px;
+            position: relative;
+            margin-bottom: 40px;
+        }
+
+        .concentric-ring {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 60px;
+            height: 60px;
+            border: 2px solid var(--accent-color);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            animation: concentric-pulse 2s ease-out infinite;
+        }
+
+        .concentric-ring:nth-child(2) { animation-delay: 0.4s; }
+        .concentric-ring:nth-child(3) { animation-delay: 0.8s; }
+        .concentric-ring:nth-child(4) { animation-delay: 1.2s; }
+
+        .record-button {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: var(--accent-color);
+            border: 4px solid rgba(255,255,255,0.3);
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 20px;
+        }
+
+        .record-button:hover {
+            transform: scale(1.1);
+        }
+
+        .record-button.recording {
+            animation: pulse 1s infinite;
+        }
+
+        /* ===== 3D ARTIFACT STYLES ===== */
+        .artifact-container {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            perspective: 1000px;
+            width: 200px;
+            height: 200px;
+        }
+
+        .polyhedron {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            animation: rotate-3d 20s linear infinite;
+        }
+
+        .poly-face {
+            position: absolute;
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(135deg, rgba(212, 184, 124, 0.3), rgba(155, 184, 211, 0.3));
+            border: 1px solid rgba(255,255,255,0.2);
+            opacity: 0.8;
+        }
+
+        .poly-face:nth-child(1) { transform: rotateY(0deg) translateZ(50px); }
+        .poly-face:nth-child(2) { transform: rotateY(90deg) translateZ(50px); }
+        .poly-face:nth-child(3) { transform: rotateY(180deg) translateZ(50px); }
+        .poly-face:nth-child(4) { transform: rotateY(-90deg) translateZ(50px); }
+        .poly-face:nth-child(5) { transform: rotateX(90deg) translateZ(50px); }
+        .poly-face:nth-child(6) { transform: rotateX(-90deg) translateZ(50px); }
+
+        /* ===== ARTIFACT LANDING STYLES ===== */
+        .meteor-trail {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 200px;
+            height: 200px;
+            background: linear-gradient(135deg, transparent, var(--accent-color), transparent);
+            opacity: 0;
+            animation: meteor 2s ease-out;
+        }
+
+        .artifact-label {
+            position: absolute;
+            bottom: 30%;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 20px;
+            font-weight: 300;
+        }
+
+        .artifact-instruction {
+            position: absolute;
+            bottom: 20%;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 14px;
+            color: var(--text-secondary);
+            text-align: center;
+        }
+
+        /* ===== SETTINGS STYLES ===== */
+        .settings-seal {
+            width: 100px;
+            height: 100px;
+            margin: 60px auto 20px;
+            background: linear-gradient(135deg, var(--accent-color), rgba(255,255,255,0.3));
+            clip-path: polygon(50% 0%, 90% 20%, 100% 60%, 75% 100%, 25% 100%, 0% 60%, 10% 20%);
+            animation: rotate-3d 10s linear infinite;
+        }
+
+        .settings-info {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 0 24px;
+        }
+
+        .settings-list {
+            padding: 0 24px;
+        }
+
+        .settings-item {
+            padding: 20px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .settings-item:hover {
+            transform: translateX(4px);
+        }
+
+        .chevron {
+            opacity: 0.5;
+        }
+
+        /* ===== NOTIFICATION CENTER ===== */
+        .notification-panel {
+            position: absolute;
+            top: 0;
+            right: -100%;
+            width: 100%;
+            height: 100%;
+            z-index: 100;
+            transition: right 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        .notification-panel.active {
+            right: 0;
+        }
+
+        .notification-header {
+            padding: 60px 24px 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .notification-list {
+            padding: 20px 24px;
+        }
+
+        .notification-item {
+            padding: 16px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .notification-item:hover {
+            transform: translateX(4px);
+        }
+
+        /* ===== VAULT STYLES ===== */
+        .vault-trigger {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.05);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 16px;
+            opacity: 0.3;
+            transition: all 0.3s;
+            z-index: 10;
+        }
+
+        .vault-trigger:hover {
+            opacity: 0.6;
+        }
+
+        #vault-screen {
+            background: #000;
+        }
+
+        /* ===== NFC SCAN ANIMATION ===== */
+        .nfc-animation {
+            width: 200px;
+            height: 200px;
+            margin: 60px auto;
+            position: relative;
+        }
+
+        .nfc-ring {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            border: 2px solid var(--accent-color);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            animation: concentric-pulse 2s ease-out infinite;
+        }
+
+        .nfc-ring:nth-child(1) { width: 60px; height: 60px; }
+        .nfc-ring:nth-child(2) { width: 100px; height: 100px; animation-delay: 0.4s; }
+        .nfc-ring:nth-child(3) { width: 140px; height: 140px; animation-delay: 0.8s; }
+
+        .nfc-icon {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 48px;
+        }
+
+        /* ===== LINE MANAGEMENT ===== */
+        .line-list {
+            padding: 20px 24px;
+        }
+
+        .line-item {
+            padding: 20px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .line-item:hover {
+            transform: translateX(4px);
+        }
+
+        .line-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .line-item-name {
+            font-size: 18px;
+            font-weight: 400;
+        }
+
+        .line-item-detail {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s;
+        }
+
+        .line-item-detail.expanded {
+            max-height: 200px;
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .line-action-buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 12px;
+        }
+
+        .line-action {
+            flex: 1;
+            padding: 10px;
+            text-align: center;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .line-action.archive {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .line-action.sever {
+            background: rgba(212, 145, 107, 0.2);
+            border: 1px solid rgba(212, 145, 107, 0.3);
+            color: #D4916B;
+        }
+
+        /* ===== SCROLLBAR ===== */
+        ::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255,255,255,0.2);
+            border-radius: 2px;
+        }
+
+        /* ===== UTILITY ===== */
+        .text-center { text-align: center; }
+        .text-muted { color: var(--text-muted); }
+        .text-secondary { color: var(--text-secondary); }
+        .mt-20 { margin-top: 20px; }
+        .mb-20 { margin-bottom: 20px; }
+    </style>
+</head>
+<body>
+    <div class="phone-frame">
+        <div id="app">
+            <!-- Star-field Canvas -->
+            <canvas id="starfield-canvas"></canvas>
+
+            <!-- ===== ONBOARDING SCREENS ===== -->
+            
+            <!-- Phase 1: The Seal -->
+            <div id="onboarding-seal" class="screen active">
+                <div class="seal-container">
+                    <div class="seal" id="seal-element"></div>
+                    <div class="seal-text">To the archivist of time.</div>
+                </div>
+            </div>
+
+            <!-- Phase 2: The Unlock -->
+            <div id="onboarding-unlock" class="screen">
+                <div class="seal-container">
+                    <div class="seal" style="animation: none; opacity: 1; transform: scale(1.05);"></div>
+                    <div class="face-id" id="face-id-overlay"></div>
+                </div>
+            </div>
+
+            <!-- Phase 3: The Covenant -->
+            <div id="onboarding-covenant" class="screen">
+                <div class="covenant-card glass-frosted">
+                    <div class="covenant-line" id="covenant-1">There are no spectators here.</div>
+                    <div class="covenant-line" id="covenant-2">No algorithms. No applause.</div>
+                    <div class="covenant-line" id="covenant-3">This is your private universe,</div>
+                    <div class="covenant-line" id="covenant-4">where all things leave traces.</div>
+                    <div class="covenant-line" id="covenant-5">Your data is sealed — visible only to you</div>
+                    <div class="covenant-line" id="covenant-6">and the lives you choose to connect.</div>
+                    
+                    <div class="drawing-canvas-container" id="drawing-container">
+                        <p class="caption text-center mb-20">Draw your mark.</p>
+                        <canvas id="drawing-canvas"></canvas>
+                        <button class="seal-button" id="seal-mark-btn">Seal</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Phase 4: First Lifeline -->
+            <div id="onboarding-first" class="screen">
+                <div class="capture-container">
+                    <div class="central-point"></div>
+                    <p class="capture-text">Capture this moment — a sound, a sight — as the origin of your universe.</p>
+                    <div class="capture-icons">
+                        <div class="capture-icon" id="capture-sound">🎤</div>
+                        <div class="capture-icon" id="capture-sight">📷</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Phase 5: Universe Born -->
+            <div id="onboarding-born" class="screen">
+                <div class="born-text">Your universe awaits.</div>
+            </div>
+
+            <!-- ===== MY UNIVERSE ===== -->
+            <div id="my-universe" class="screen">
+                <div class="universe-header">
+                    <div class="seal-icon" id="settings-trigger"></div>
+                    <div class="notification-dot" id="notification-trigger"></div>
+                </div>
+                <div class="nodes-container" id="universe-nodes"></div>
+                <div class="vault-trigger" id="vault-trigger">🔒</div>
+                <!-- Forge Menu (Long Press) -->
+                <div class="forge-menu-backdrop" id="forge-menu-backdrop"></div>
+                <div class="forge-menu" id="forge-menu">
+                    <div class="forge-menu-item" data-action="moment"><span class="icon">◉</span><span class="label">New Moment</span></div>
+                    <div class="forge-menu-item" data-action="whisper"><span class="icon">〰</span><span class="label">New Whisper</span></div>
+                    <div class="forge-menu-item" data-action="object"><span class="icon">⬡</span><span class="label">New Object Space</span></div>
+                    <div class="forge-menu-item" data-action="artifact"><span class="icon">◈</span><span class="label">Digital Artifact</span></div>
+                </div>
+            </div>
+
+            <!-- ===== SPACE DETAIL - PERSONAL ===== -->
+            <div id="space-personal" class="screen space-detail">
+                <div class="space-header">
+                    <div class="back-button">←</div>
+                    <h1 class="space-name">Your Space</h1>
+                    <p class="space-subtitle">24 Chronicles</p>
+                </div>
+                <div class="chronicles-container">
+                    <div class="chronicle-card glass-thin">
+                        <div class="chronicle-image"></div>
+                        <div class="visibility-icon">👁️</div>
+                        <p class="chronicle-text">A quiet morning in Como...</p>
+                        <p class="chronicle-timestamp">March 15, 2024 — 7:42 AM</p>
+                    </div>
+                    <div class="chronicle-card glass-thin">
+                        <div class="chronicle-waveform">
+                            <div class="wave-bar"></div>
+                            <div class="wave-bar"></div>
+                            <div class="wave-bar"></div>
+                            <div class="wave-bar"></div>
+                            <div class="wave-bar"></div>
+                            <div class="wave-bar"></div>
+                            <div class="wave-bar"></div>
+                            <div class="wave-bar"></div>
+                        </div>
+                        <div class="visibility-icon">🔗</div>
+                        <p class="chronicle-text">30s</p>
+                        <p class="chronicle-timestamp">March 14, 2024 — 10:15 PM</p>
+                    </div>
+                    <div class="chronicle-card glass-thin milestone-border">
+                        <div class="visibility-icon">👁️</div>
+                        <p class="chronicle-text">✦ Acquired Patek Philippe Ref. 5711</p>
+                        <p class="chronicle-timestamp">March 10, 2024 — 2:30 PM</p>
+                    </div>
+                </div>
+                <div class="swipe-hint">↑ Whisper</div>
+            </div>
+
+            <!-- ===== SPACE DETAIL - OBJECT ===== -->
+            <div id="space-object" class="screen space-detail">
+                <div class="space-header">
+                    <div class="back-button">←</div>
+                </div>
+                <div class="object-hero"></div>
+                <div class="object-info">
+                    <h1 class="object-name">Patek Philippe Ref. 5711</h1>
+                    <div class="mb-20">
+                        <span class="badge">Timepiece</span>
+                        <span class="badge" style="border-color: #D4B87C; color: #D4B87C;">Verified</span>
+                    </div>
+                </div>
+                <div class="chronicles-container" style="height: calc(100% - 460px);">
+                    <div class="chronicle-card glass-thin">
+                        <p class="chronicle-text">Acquired from Christie's Geneva auction</p>
+                        <p class="chronicle-timestamp">March 10, 2024</p>
+                    </div>
+                    <div class="chronicle-card glass-thin">
+                        <h3 class="body mb-20">Transfer History</h3>
+                        <p class="caption text-secondary">Original owner: J. Müller</p>
+                        <p class="caption text-secondary mt-20">Verified chain of custody</p>
+                    </div>
+                </div>
+                <div class="transfer-button">Transfer Ownership</div>
+            </div>
+
+            <!-- ===== SPACE DETAIL - CONNECTED ===== -->
+            <div id="space-connected" class="screen space-detail">
+                <div class="space-header">
+                    <div class="back-button">←</div>
+                    <h1 class="space-name">Eleanor R.</h1>
+                    <p class="space-subtitle">Shared Universe</p>
+                </div>
+                <div class="line-info-card glass-thick">
+                    <p class="body">Connected since March 2024</p>
+                    <p class="caption text-secondary mt-20">
+                        Status: Active<span class="line-status"></span>
+                    </p>
+                </div>
+                <div class="chronicles-container" style="height: calc(100% - 240px);">
+                    <div class="chronicle-card glass-thin">
+                        <div class="chronicle-image"></div>
+                        <p class="chronicle-text">A moment we shared...</p>
+                        <p class="chronicle-timestamp">April 2, 2024 — 6:20 PM</p>
+                    </div>
+                    <div class="chronicle-card glass-thin">
+                        <div class="chronicle-waveform">
+                            <div class="wave-bar"></div>
+                            <div class="wave-bar"></div>
+                            <div class="wave-bar"></div>
+                            <div class="wave-bar"></div>
+                            <div class="wave-bar"></div>
+                            <div class="wave-bar"></div>
+                            <div class="wave-bar"></div>
+                            <div class="wave-bar"></div>
+                        </div>
+                        <p class="chronicle-text">45s</p>
+                        <p class="chronicle-timestamp">March 28, 2024 — 9:10 PM</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== FORGE - NEW MOMENT ===== -->
+            <div id="forge-moment" class="forge-overlay glass-frosted">
+                <div class="forge-close">×</div>
+                <div class="forge-panel">
+                    <h2 class="title-1 text-center mb-20">New Moment</h2>
+                    <div class="camera-placeholder">📷</div>
+                    <textarea class="forge-input" placeholder="Describe this moment..." rows="4"></textarea>
+                    <div class="visibility-selector">
+                        <div class="visibility-option selected" data-visibility="self">Self</div>
+                        <div class="visibility-option" data-visibility="linked">Linked</div>
+                        <div class="visibility-option" data-visibility="selective">Selective</div>
+                    </div>
+                    <button class="forge-button">Seal into Chronicle</button>
+                </div>
+            </div>
+
+            <!-- ===== FORGE - NEW OBJECT SPACE ===== -->
+            <div id="forge-object" class="forge-overlay glass-frosted">
+                <div class="forge-close">×</div>
+                <div class="forge-panel">
+                    <h2 class="title-1 text-center mb-20">New Object Space</h2>
+                    <div class="nfc-animation">
+                        <div class="nfc-ring"></div>
+                        <div class="nfc-ring"></div>
+                        <div class="nfc-ring"></div>
+                        <div class="nfc-icon">📱</div>
+                    </div>
+                    <p class="text-center body mb-20">Scan NFC tag</p>
+                    <p class="text-center caption text-secondary mb-20" id="manual-entry-link" style="cursor: pointer;">Or enter manually</p>
+                    <div id="manual-entry-form" style="display: none;">
+                        <input class="forge-input" placeholder="Object name" />
+                        <select class="forge-input">
+                            <option>Timepiece</option>
+                            <option>Artwork</option>
+                            <option>Document</option>
+                            <option>Instrument</option>
+                            <option>Other</option>
+                        </select>
+                        <div class="camera-placeholder">📷</div>
+                        <button class="forge-button">Create Space</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== DIGITAL ARTIFACT FORGE ===== -->
+            <div id="artifact-forge" class="screen">
+                <div class="space-header">
+                    <div class="back-button">←</div>
+                    <h1 class="space-name">Sculpt Artifact</h1>
+                </div>
+                <p class="text-center caption text-secondary mt-20">Sculpt with your gestures</p>
+                <div class="artifact-container" id="artifact-sculpt">
+                    <div class="polyhedron" id="sculpt-poly">
+                        <div class="poly-face"></div>
+                        <div class="poly-face"></div>
+                        <div class="poly-face"></div>
+                        <div class="poly-face"></div>
+                        <div class="poly-face"></div>
+                        <div class="poly-face"></div>
+                    </div>
+                </div>
+                <div style="position: absolute; bottom: 100px; left: 24px; right: 24px;">
+                    <button class="forge-button mb-20" id="embed-whisper-btn">Embed Whisper</button>
+                    <button class="forge-button" id="seal-send-btn">Seal & Send</button>
+                </div>
+            </div>
+
+            <!-- ===== ARTIFACT LANDING ===== -->
+            <div id="artifact-landing" class="screen">
+                <div class="meteor-trail"></div>
+                <div class="artifact-container">
+                    <div class="polyhedron">
+                        <div class="poly-face"></div>
+                        <div class="poly-face"></div>
+                        <div class="poly-face"></div>
+                        <div class="poly-face"></div>
+                        <div class="poly-face"></div>
+                        <div class="poly-face"></div>
+                    </div>
+                </div>
+                <p class="artifact-label">From Eleanor R.</p>
+                <p class="artifact-instruction">Long-press to accept<br>Swipe away to decline</p>
+            </div>
+
+            <!-- ===== SETTINGS ===== -->
+            <div id="settings-screen" class="screen">
+                <div class="space-header">
+                    <div class="back-button">←</div>
+                    <h1 class="space-name">Identity</h1>
+                </div>
+                <div class="settings-seal"></div>
+                <div class="settings-info">
+                    <p class="body">Member since March 2024</p>
+                    <p class="caption text-secondary mt-20">7 Lines</p>
+                </div>
+                <div class="settings-list">
+                    <div class="settings-item glass-thin" id="line-management-trigger">
+                        <span>Line Management</span>
+                        <span class="chevron">›</span>
+                    </div>
+                    <div class="settings-item glass-thin">
+                        <span>Export Data</span>
+                        <span class="chevron">›</span>
+                    </div>
+                    <div class="settings-item glass-thin">
+                        <span>Encryption Keys</span>
+                        <span class="chevron">›</span>
+                    </div>
+                    <div class="settings-item glass-thin">
+                        <span>About LiflinesX</span>
+                        <span class="chevron">›</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== LINE MANAGEMENT ===== -->
+            <div id="line-management" class="screen">
+                <div class="space-header">
+                    <div class="back-button">←</div>
+                    <h1 class="space-name">Line Management</h1>
+                </div>
+                <div class="line-list">
+                    <div class="line-item glass-thin" data-line-id="1">
+                        <div class="line-item-header">
+                            <span class="line-item-name">Eleanor R.</span>
+                            <span class="badge" style="background: rgba(74, 222, 128, 0.2); color: #4ade80; border: none;">Active</span>
+                        </div>
+                        <div class="line-item-detail">
+                            <p class="caption text-secondary">Connected: March 15, 2024</p>
+                            <p class="caption text-secondary mt-20">Last interaction: 2 hours ago</p>
+                            <div class="line-action-buttons">
+                                <div class="line-action archive">Archive</div>
+                                <div class="line-action sever">Sever</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="line-item glass-thin" data-line-id="2">
+                        <div class="line-item-header">
+                            <span class="line-item-name">James W.</span>
+                            <span class="badge" style="background: rgba(74, 222, 128, 0.2); color: #4ade80; border: none;">Active</span>
+                        </div>
+                        <div class="line-item-detail">
+                            <p class="caption text-secondary">Connected: March 22, 2024</p>
+                            <p class="caption text-secondary mt-20">Last interaction: 1 day ago</p>
+                            <div class="line-action-buttons">
+                                <div class="line-action archive">Archive</div>
+                                <div class="line-action sever">Sever</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="line-item glass-thin" data-line-id="3">
+                        <div class="line-item-header">
+                            <span class="line-item-name">Catherine M.</span>
+                            <span class="badge" style="background: rgba(74, 74, 74, 0.2); color: #4a4a4a; border: none;">Archived</span>
+                        </div>
+                        <div class="line-item-detail">
+                            <p class="caption text-secondary">Connected: February 8, 2024</p>
+                            <p class="caption text-secondary mt-20">Archived: March 30, 2024</p>
+                            <div class="line-action-buttons">
+                                <div class="line-action archive">Restore</div>
+                                <div class="line-action sever">Sever</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== VAULT ===== -->
+            <div id="vault-screen" class="screen">
+                <div class="space-header">
+                    <div class="back-button">←</div>
+                    <h1 class="space-name">Vault</h1>
+                </div>
+                <div class="chronicles-container">
+                    <div class="chronicle-card glass-thin">
+                        <div class="chronicle-image"></div>
+                        <div class="visibility-icon">🔒</div>
+                        <p class="chronicle-text">Private thoughts...</p>
+                        <p class="chronicle-timestamp">April 5, 2024 — 11:47 PM</p>
+                    </div>
+                    <div class="chronicle-card glass-thin">
+                        <div class="chronicle-waveform">
+                            <div class="wave-bar"></div>
+                            <div class="wave-bar"></div>
+                            <div class="wave-bar"></div>
+                            <div class="wave-bar"></div>
+                            <div class="wave-bar"></div>
+                            <div class="wave-bar"></div>
+                            <div class="wave-bar"></div>
+                            <div class="wave-bar"></div>
+                        </div>
+                        <div class="visibility-icon">🔒</div>
+                        <p class="chronicle-text">60s</p>
+                        <p class="chronicle-timestamp">April 3, 2024 — 1:22 AM</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== NOTIFICATION CENTER ===== -->
+            <div id="notification-center" class="notification-panel glass-frosted">
+                <div class="notification-header">
+                    <div class="back-button">→</div>
+                    <h1 class="space-name">Notifications</h1>
+                </div>
+                <div class="notification-list">
+                    <div class="notification-item glass-thin">
+                        <p class="body">Whisper delivered to Eleanor R.</p>
+                        <p class="caption text-muted mt-20">2 hours ago</p>
+                    </div>
+                    <div class="notification-item glass-thin">
+                        <p class="body">Artifact pending from James W.</p>
+                        <p class="caption text-muted mt-20">1 day ago</p>
+                    </div>
+                    <div class="notification-item glass-thin">
+                        <p class="body">Transfer request: Patek Philippe</p>
+                        <p class="caption text-muted mt-20">3 days ago</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== WHISPER PANEL ===== -->
+            <div id="whisper-panel" class="whisper-panel glass-frosted">
+                <div class="whisper-content">
+                    <div class="whisper-visualization" id="whisper-vis">
+                        <div class="concentric-ring"></div>
+                        <div class="concentric-ring"></div>
+                        <div class="concentric-ring"></div>
+                        <div class="concentric-ring"></div>
+                    </div>
+                    <div class="record-button" id="record-btn"></div>
+                    <textarea class="forge-input" placeholder="Add text (140 chars max)" maxlength="140" rows="3" style="max-width: 300px;"></textarea>
+                    <button class="forge-button" style="max-width: 300px;">Send Whisper</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ===== GLOBAL STATE =====
+        let navigationStack = ['onboarding-seal'];
+        let currentScreen = 'onboarding-seal';
+        let userSeal = null;
+        let isRecording = false;
+
+        // ===== TIME-BASED COLOR SYSTEM =====
+        function updateTimeBasedColors() {
+            const hour = new Date().getHours();
+            const app = document.getElementById('app');
+            
+            app.classList.remove('time-dawn', 'time-morning', 'time-midday', 'time-afternoon', 'time-evening', 'time-night');
+            
+            if (hour >= 5 && hour < 8) {
+                app.classList.add('time-dawn');
+            } else if (hour >= 8 && hour < 12) {
+                app.classList.add('time-morning');
+            } else if (hour >= 12 && hour < 15) {
+                app.classList.add('time-midday');
+            } else if (hour >= 15 && hour < 18) {
+                app.classList.add('time-afternoon');
+            } else if (hour >= 18 && hour < 21) {
+                app.classList.add('time-evening');
+            } else {
+                app.classList.add('time-night');
+            }
+        }
+
+        // ===== STAR-FIELD PARTICLE SYSTEM =====
+        class StarField {
+            constructor(canvas) {
+                this.canvas = canvas;
+                this.ctx = canvas.getContext('2d');
+                this.particles = [];
+                this.mouseX = 0;
+                this.mouseY = 0;
+                this.resize();
+                this.init();
+            }
+
+            resize() {
+                this.canvas.width = this.canvas.offsetWidth;
+                this.canvas.height = this.canvas.offsetHeight;
+            }
+
+            init() {
+                this.particles = [];
+                const count = 80;
+                for (let i = 0; i < count; i++) {
+                    this.particles.push({
+                        x: Math.random() * this.canvas.width,
+                        y: Math.random() * this.canvas.height,
+                        size: Math.random() * 2.5 + 0.5,
+                        opacity: Math.random() * 0.7 + 0.1,
+                        speedX: (Math.random() - 0.5) * 0.3,
+                        speedY: (Math.random() - 0.5) * 0.3,
+                        twinkleSpeed: Math.random() * 0.02 + 0.01,
+                        twinklePhase: Math.random() * Math.PI * 2
+                    });
+                }
+            }
+
+            update() {
+                this.particles.forEach(p => {
+                    p.x += p.speedX;
+                    p.y += p.speedY;
+
+                    // Parallax
+                    const parallaxX = (this.mouseX - this.canvas.width / 2) * 0.02;
+                    const parallaxY = (this.mouseY - this.canvas.height / 2) * 0.02;
+                    p.x += parallaxX * 0.01;
+                    p.y += parallaxY * 0.01;
+
+                    // Wrap around
+                    if (p.x < 0) p.x = this.canvas.width;
+                    if (p.x > this.canvas.width) p.x = 0;
+                    if (p.y < 0) p.y = this.canvas.height;
+                    if (p.y > this.canvas.height) p.y = 0;
+
+                    // Twinkle
+                    p.twinklePhase += p.twinkleSpeed;
+                    p.currentOpacity = p.opacity * (0.5 + Math.sin(p.twinklePhase) * 0.5);
+                });
+            }
+
+            draw() {
+                this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+                this.particles.forEach(p => {
+                    this.ctx.beginPath();
+                    this.ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                    this.ctx.fillStyle = `rgba(255, 255, 255, ${p.currentOpacity})`;
+                    this.ctx.fill();
+                });
+            }
+
+            animate() {
+                this.update();
+                this.draw();
+                requestAnimationFrame(() => this.animate());
+            }
+
+            setMouse(x, y) {
+                this.mouseX = x;
+                this.mouseY = y;
+            }
+        }
+
+        // ===== NAVIGATION SYSTEM =====
+        function navigateTo(screenId, addToStack = true) {
+            const currentScreenEl = document.getElementById(currentScreen);
+            const nextScreenEl = document.getElementById(screenId);
+
+            if (!nextScreenEl) return;
+
+            // Fly-out current
+            if (currentScreenEl) {
+                currentScreenEl.classList.remove('active');
+            }
+
+            // Fly-in next
+            setTimeout(() => {
+                nextScreenEl.classList.add('active');
+            }, 50);
+
+            if (addToStack && screenId !== currentScreen) {
+                navigationStack.push(screenId);
+            }
+
+            currentScreen = screenId;
+        }
+
+        function goBack() {
+            if (navigationStack.length > 1) {
+                navigationStack.pop();
+                const previousScreen = navigationStack[navigationStack.length - 1];
+                navigateTo(previousScreen, false);
+            }
+        }
+
+        // ===== DRAWING CANVAS (Digital Seal) =====
+        class DrawingCanvas {
+            constructor(canvas) {
+                this.canvas = canvas;
+                this.ctx = canvas.getContext('2d');
+                this.isDrawing = false;
+                this.setupCanvas();
+                this.setupEvents();
+            }
+
+            setupCanvas() {
+                this.canvas.width = this.canvas.offsetWidth;
+                this.canvas.height = this.canvas.offsetHeight;
+                this.ctx.strokeStyle = '#D4B87C';
+                this.ctx.lineWidth = 3;
+                this.ctx.lineCap = 'round';
+                this.ctx.lineJoin = 'round';
+                this.ctx.shadowBlur = 10;
+                this.ctx.shadowColor = '#D4B87C';
+            }
+
+            setupEvents() {
+                this.canvas.addEventListener('mousedown', (e) => this.startDrawing(e));
+                this.canvas.addEventListener('mousemove', (e) => this.draw(e));
+                this.canvas.addEventListener('mouseup', () => this.stopDrawing());
+                this.canvas.addEventListener('touchstart', (e) => {
+                    e.preventDefault();
+                    this.startDrawing(e.touches[0]);
+                });
+                this.canvas.addEventListener('touchmove', (e) => {
+                    e.preventDefault();
+                    this.draw(e.touches[0]);
+                });
+                this.canvas.addEventListener('touchend', () => this.stopDrawing());
+            }
+
+            startDrawing(e) {
+                this.isDrawing = true;
+                const rect = this.canvas.getBoundingClientRect();
+                this.ctx.beginPath();
+                this.ctx.moveTo(e.clientX - rect.left, e.clientY - rect.top);
+            }
+
+            draw(e) {
+                if (!this.isDrawing) return;
+                const rect = this.canvas.getBoundingClientRect();
+                this.ctx.lineTo(e.clientX - rect.left, e.clientY - rect.top);
+                this.ctx.stroke();
+            }
+
+            stopDrawing() {
+                this.isDrawing = false;
+            }
+
+            crystallize() {
+                // Flash animation
+                this.canvas.style.filter = 'brightness(2)';
+                setTimeout(() => {
+                    this.canvas.style.filter = 'brightness(1)';
+                }, 200);
+            }
+
+            getSealData() {
+                return this.canvas.toDataURL();
+            }
+        }
+
+        // ===== UNIVERSE NODE SYSTEM =====
+        function createUniverse() {
+            const container = document.getElementById('universe-nodes');
+            container.innerHTML = '';
+
+            // Personal Space (center)
+            const personal = document.createElement('div');
+            personal.className = 'universe-node node-personal';
+            personal.dataset.type = 'personal';
+            personal.addEventListener('click', () => navigateTo('space-personal'));
+            container.appendChild(personal);
+
+            // Object Spaces
+            const objects = [
+                { x: '65%', y: '30%', color: '#C0C0C0' },
+                { x: '75%', y: '55%', color: '#D4916B' },
+                { x: '30%', y: '25%', color: '#9BB8D3' },
+            ];
+
+            objects.forEach((obj, i) => {
+                const node = document.createElement('div');
+                node.className = 'universe-node node-object';
+                node.style.left = obj.x;
+                node.style.top = obj.y;
+                node.style.background = `radial-gradient(circle, ${obj.color}, rgba(255,255,255,0.1))`;
+                node.style.boxShadow = `0 0 20px ${obj.color}`;
+                node.dataset.type = 'object';
+                node.addEventListener('click', () => navigateTo('space-object'));
+                container.appendChild(node);
+
+                // Line to personal
+                createLine(container, '50%', '50%', obj.x, obj.y, obj.color);
+            });
+
+            // Connected Spaces
+            const connected = [
+                { x: '25%', y: '65%', color: '#B8A8D3' },
+                { x: '70%', y: '75%', color: '#8BA8C0' },
+            ];
+
+            connected.forEach((conn, i) => {
+                const node = document.createElement('div');
+                node.className = 'universe-node node-connected';
+                node.style.left = conn.x;
+                node.style.top = conn.y;
+                node.style.background = `radial-gradient(circle, ${conn.color}, rgba(255,255,255,0.1))`;
+                node.style.boxShadow = `0 0 30px ${conn.color}`;
+                node.dataset.type = 'connected';
+                node.addEventListener('click', () => navigateTo('space-connected'));
+                container.appendChild(node);
+
+                // Line to personal
+                createLine(container, '50%', '50%', conn.x, conn.y, conn.color);
+            });
+        }
+
+        function createLine(container, x1, y1, x2, y2, color) {
+            const line = document.createElement('div');
+            line.className = 'universe-line';
+            
+            const x1px = parseFloat(x1) / 100 * container.offsetWidth;
+            const y1px = parseFloat(y1) / 100 * container.offsetHeight;
+            const x2px = parseFloat(x2) / 100 * container.offsetWidth;
+            const y2px = parseFloat(y2) / 100 * container.offsetHeight;
+            
+            const length = Math.sqrt(Math.pow(x2px - x1px, 2) + Math.pow(y2px - y1px, 2));
+            const angle = Math.atan2(y2px - y1px, x2px - x1px) * 180 / Math.PI;
+            
+            line.style.width = length + 'px';
+            line.style.left = x1px + 'px';
+            line.style.top = y1px + 'px';
+            line.style.transform = `rotate(${angle}deg)`;
+            line.style.background = `linear-gradient(90deg, transparent, ${color}, transparent)`;
+            
+            container.appendChild(line);
+        }
+
+        // ===== 3D POLYHEDRON INTERACTION =====
+        let polyRotationX = 0;
+        let polyRotationY = 0;
+        let isDraggingPoly = false;
+        let lastPolyX = 0;
+        let lastPolyY = 0;
+
+        function setupPolyhedronDrag() {
+            const poly = document.getElementById('sculpt-poly');
+            if (!poly) return;
+
+            poly.addEventListener('mousedown', startPolyDrag);
+            poly.addEventListener('touchstart', startPolyDrag);
+            document.addEventListener('mousemove', dragPoly);
+            document.addEventListener('touchmove', dragPoly);
+            document.addEventListener('mouseup', stopPolyDrag);
+            document.addEventListener('touchend', stopPolyDrag);
+        }
+
+        function startPolyDrag(e) {
+            isDraggingPoly = true;
+            const touch = e.touches ? e.touches[0] : e;
+            lastPolyX = touch.clientX;
+            lastPolyY = touch.clientY;
+            const poly = document.getElementById('sculpt-poly');
+            if (poly) poly.style.animationPlayState = 'paused';
+        }
+
+        function dragPoly(e) {
+            if (!isDraggingPoly) return;
+            e.preventDefault();
+            const touch = e.touches ? e.touches[0] : e;
+            const deltaX = touch.clientX - lastPolyX;
+            const deltaY = touch.clientY - lastPolyY;
+            
+            polyRotationY += deltaX * 0.5;
+            polyRotationX -= deltaY * 0.5;
+            
+            const poly = document.getElementById('sculpt-poly');
+            if (poly) {
+                poly.style.transform = `rotateX(${polyRotationX}deg) rotateY(${polyRotationY}deg)`;
+            }
+            
+            lastPolyX = touch.clientX;
+            lastPolyY = touch.clientY;
+        }
+
+        function stopPolyDrag() {
+            isDraggingPoly = false;
+        }
+
+        // ===== ONBOARDING FLOW =====
+        function initOnboarding() {
+            // Phase 1: Seal click
+            document.getElementById('seal-element').addEventListener('click', () => {
+                navigateTo('onboarding-unlock');
+                setTimeout(() => {
+                    document.getElementById('face-id-overlay').addEventListener('click', () => {
+                        navigateTo('onboarding-covenant');
+                        animateCovenantText();
+                    });
+                }, 1000);
+            });
+
+            // Phase 3: Covenant text animation
+            function animateCovenantText() {
+                for (let i = 1; i <= 6; i++) {
+                    setTimeout(() => {
+                        const line = document.getElementById(`covenant-${i}`);
+                        if (line) {
+                            line.style.opacity = '1';
+                            line.style.animation = 'float-up 0.8s forwards';
+                        }
+                    }, i * 500);
+                }
+
+                setTimeout(() => {
+                    const container = document.getElementById('drawing-container');
+                    if (container) {
+                        container.style.opacity = '1';
+                        container.style.animation = 'float-up 0.8s forwards';
+                    }
+                }, 3500);
+            }
+
+            // Drawing canvas
+            const drawingCanvas = new DrawingCanvas(document.getElementById('drawing-canvas'));
+            document.getElementById('seal-mark-btn').addEventListener('click', () => {
+                drawingCanvas.crystallize();
+                userSeal = drawingCanvas.getSealData();
+                setTimeout(() => {
+                    navigateTo('onboarding-first');
+                }, 500);
+            });
+
+            // Phase 4: Capture
+            document.getElementById('capture-sound').addEventListener('click', captureFirstMoment);
+            document.getElementById('capture-sight').addEventListener('click', captureFirstMoment);
+
+            function captureFirstMoment(e) {
+                // Brief capture animation
+                e.target.style.transform = 'scale(1.5)';
+                e.target.style.opacity = '0';
+                setTimeout(() => {
+                    navigateTo('onboarding-born');
+                    setTimeout(() => {
+                        createUniverse();
+                        navigateTo('my-universe');
+                    }, 3000);
+                }, 500);
+            }
+        }
+
+        // ===== UI INTERACTIONS =====
+        function initInteractions() {
+            // Back buttons
+            document.querySelectorAll('.back-button').forEach(btn => {
+                btn.addEventListener('click', goBack);
+            });
+
+            // Long press on universe for Forge menu
+            let forgeTimer;
+            const universeScreen = document.getElementById('my-universe');
+            const forgeMenu = document.getElementById('forge-menu');
+            const forgeBackdrop = document.getElementById('forge-menu-backdrop');
+
+            function showForgeMenu() {
+                forgeMenu.classList.add('active');
+                forgeBackdrop.classList.add('active');
+            }
+
+            function hideForgeMenu() {
+                forgeMenu.classList.remove('active');
+                forgeBackdrop.classList.remove('active');
+            }
+
+            universeScreen.addEventListener('mousedown', (e) => {
+                if (e.target.closest('.universe-node') || e.target.closest('.forge-menu') || e.target.closest('.universe-header') || e.target.closest('.vault-trigger')) return;
+                forgeTimer = setTimeout(showForgeMenu, 500);
+            });
+            universeScreen.addEventListener('touchstart', (e) => {
+                if (e.target.closest('.universe-node') || e.target.closest('.forge-menu') || e.target.closest('.universe-header') || e.target.closest('.vault-trigger')) return;
+                forgeTimer = setTimeout(showForgeMenu, 500);
+            });
+            universeScreen.addEventListener('mouseup', () => clearTimeout(forgeTimer));
+            universeScreen.addEventListener('touchend', () => clearTimeout(forgeTimer));
+            universeScreen.addEventListener('mousemove', () => clearTimeout(forgeTimer));
+            universeScreen.addEventListener('touchmove', () => clearTimeout(forgeTimer));
+
+            forgeBackdrop.addEventListener('click', hideForgeMenu);
+
+            document.querySelectorAll('.forge-menu-item').forEach(item => {
+                item.addEventListener('click', () => {
+                    hideForgeMenu();
+                    const action = item.dataset.action;
+                    if (action === 'moment') document.getElementById('forge-moment').classList.add('active');
+                    else if (action === 'whisper') document.getElementById('whisper-panel').classList.add('active');
+                    else if (action === 'object') document.getElementById('forge-object').classList.add('active');
+                    else if (action === 'artifact') navigateTo('artifact-forge');
+                });
+            });
+
+            // Settings trigger
+            document.getElementById('settings-trigger').addEventListener('click', () => {
+                navigateTo('settings-screen');
+            });
+
+            // Notification trigger
+            document.getElementById('notification-trigger').addEventListener('click', () => {
+                document.getElementById('notification-center').classList.add('active');
+            });
+
+            // Close notification center
+            document.querySelector('#notification-center .back-button').addEventListener('click', () => {
+                document.getElementById('notification-center').classList.remove('active');
+            });
+
+            // Vault trigger
+            document.getElementById('vault-trigger').addEventListener('click', () => {
+                navigateTo('vault-screen');
+            });
+
+            // Line management
+            document.getElementById('line-management-trigger').addEventListener('click', () => {
+                navigateTo('line-management');
+            });
+
+            // Line item expansion
+            document.querySelectorAll('.line-item').forEach(item => {
+                item.addEventListener('click', () => {
+                    const detail = item.querySelector('.line-item-detail');
+                    detail.classList.toggle('expanded');
+                });
+            });
+
+            // Forge overlays
+            document.querySelectorAll('.forge-close').forEach(close => {
+                close.addEventListener('click', () => {
+                    close.parentElement.classList.remove('active');
+                });
+            });
+
+            // Visibility selector
+            document.querySelectorAll('.visibility-option').forEach(option => {
+                option.addEventListener('click', () => {
+                    option.parentElement.querySelectorAll('.visibility-option').forEach(o => {
+                        o.classList.remove('selected');
+                    });
+                    option.classList.add('selected');
+                });
+            });
+
+            // NFC manual entry
+            document.getElementById('manual-entry-link').addEventListener('click', () => {
+                document.getElementById('manual-entry-form').style.display = 'block';
+            });
+
+            // Whisper panel (swipe up on personal space)
+            let swipeStartY = 0;
+            const personalSpace = document.getElementById('space-personal');
+            personalSpace.addEventListener('touchstart', (e) => {
+                swipeStartY = e.touches[0].clientY;
+            });
+            personalSpace.addEventListener('touchmove', (e) => {
+                const diff = swipeStartY - e.touches[0].clientY;
+                if (diff > 50) {
+                    document.getElementById('whisper-panel').classList.add('active');
+                }
+            });
+            personalSpace.addEventListener('touchend', () => {
+                swipeStartY = 0;
+            });
+
+            // Whisper panel drag down
+            const whisperPanel = document.getElementById('whisper-panel');
+            let whisperStartY = 0;
+            whisperPanel.addEventListener('touchstart', (e) => {
+                whisperStartY = e.touches[0].clientY;
+            });
+            whisperPanel.addEventListener('touchmove', (e) => {
+                const diff = e.touches[0].clientY - whisperStartY;
+                if (diff > 50) {
+                    whisperPanel.classList.remove('active');
+                }
+            });
+
+            // Record button
+            document.getElementById('record-btn').addEventListener('mousedown', startRecording);
+            document.getElementById('record-btn').addEventListener('touchstart', startRecording);
+            document.getElementById('record-btn').addEventListener('mouseup', stopRecording);
+            document.getElementById('record-btn').addEventListener('touchend', stopRecording);
+
+            function startRecording(e) {
+                e.preventDefault();
+                isRecording = true;
+                document.getElementById('record-btn').classList.add('recording');
+            }
+
+            function stopRecording(e) {
+                e.preventDefault();
+                isRecording = false;
+                document.getElementById('record-btn').classList.remove('recording');
+            }
+
+            // Artifact forge interactions
+            document.getElementById('embed-whisper-btn').addEventListener('click', (e) => {
+                e.target.textContent = '✓ Whisper Embedded';
+                e.target.style.borderColor = '#D4B87C';
+                setTimeout(() => {
+                    e.target.textContent = 'Embed Whisper';
+                    e.target.style.borderColor = '';
+                }, 2000);
+            });
+
+            document.getElementById('seal-send-btn').addEventListener('click', () => {
+                const shareOverlay = document.createElement('div');
+                shareOverlay.style.cssText = 'position:absolute;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.6);z-index:200;display:flex;align-items:center;justify-content:center;';
+                shareOverlay.innerHTML = '<div style="backdrop-filter:blur(30px);background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.12);border-radius:20px;padding:32px;text-align:center;">' +
+                    '<p style="font-size:17px;margin-bottom:24px;color:#F5F5F5;">Send Artifact via</p>' +
+                    '<div style="display:flex;gap:24px;justify-content:center;">' +
+                    '<div class="share-option" style="cursor:pointer;text-align:center;"><div style="font-size:28px;margin-bottom:8px;">💬</div><div style="font-size:13px;color:#A0A0A0;">iMessage</div></div>' +
+                    '<div class="share-option" style="cursor:pointer;text-align:center;"><div style="font-size:28px;margin-bottom:8px;">✉️</div><div style="font-size:13px;color:#A0A0A0;">Email</div></div>' +
+                    '<div class="share-option" style="cursor:pointer;text-align:center;"><div style="font-size:28px;margin-bottom:8px;">📡</div><div style="font-size:13px;color:#A0A0A0;">AirDrop</div></div>' +
+                    '</div></div>';
+                document.getElementById('app').appendChild(shareOverlay);
+                shareOverlay.addEventListener('click', () => shareOverlay.remove());
+            });
+
+            // Artifact landing long press
+            let longPressTimer;
+            const artifactLanding = document.getElementById('artifact-landing');
+            artifactLanding.addEventListener('mousedown', startLongPress);
+            artifactLanding.addEventListener('touchstart', startLongPress);
+            artifactLanding.addEventListener('mouseup', cancelLongPress);
+            artifactLanding.addEventListener('touchend', cancelLongPress);
+
+            function startLongPress() {
+                longPressTimer = setTimeout(() => {
+                    // Melt animation
+                    const poly = artifactLanding.querySelector('.polyhedron');
+                    poly.style.opacity = '0';
+                    poly.style.transform = 'scale(0.5)';
+                    setTimeout(() => {
+                        navigateTo('my-universe');
+                    }, 1000);
+                }, 1000);
+            }
+
+            function cancelLongPress() {
+                clearTimeout(longPressTimer);
+            }
+
+            // Left edge back gesture
+            document.getElementById('app').addEventListener('click', (e) => {
+                if (e.clientX < 40) {
+                    goBack();
+                }
+            });
+        }
+
+        // ===== INITIALIZATION =====
+        document.addEventListener('DOMContentLoaded', () => {
+            // Update time-based colors
+            updateTimeBasedColors();
+            setInterval(updateTimeBasedColors, 60000); // Every minute
+
+            // Initialize star field
+            const canvas = document.getElementById('starfield-canvas');
+            const starField = new StarField(canvas);
+            starField.animate();
+
+            // Mouse/touch move for parallax
+            document.getElementById('app').addEventListener('mousemove', (e) => {
+                starField.setMouse(e.clientX, e.clientY);
+            });
+            document.getElementById('app').addEventListener('touchmove', (e) => {
+                starField.setMouse(e.touches[0].clientX, e.touches[0].clientY);
+            });
+
+            // Resize handler
+            window.addEventListener('resize', () => {
+                starField.resize();
+                starField.init();
+            });
+
+            // Initialize onboarding
+            initOnboarding();
+
+            // Initialize interactions
+            initInteractions();
+
+            // Setup polyhedron drag
+            setupPolyhedronDrag();
+
+            // Debug: Skip to universe (comment out for production)
+            // setTimeout(() => {
+            //     createUniverse();
+            //     navigateTo('my-universe');
+            // }, 1000);
+        });
+    </script>
+</body>
+</html>
